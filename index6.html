@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FoodRescue — единый прототип</title>
+  <style>
+    :root {
+      --primary: #1b27d1;
+      --secondary: #c39de4;
+      --dark: #1a1a1a;
+      --light: #f9f9f9;
+      --gray: #757575;
+      --border: #e0e2ff;
+      --danger: #3622e9;
+      --warning: #cea1e2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--dark);
+      background: var(--light);
+      line-height: 1.5;
+    }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    header {
+      background: #cea1e2;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1rem;
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+    nav ul { display: flex; gap: 1.5rem; }
+    nav a:hover { color: var(--primary); }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; }
+    h1, h2, h3 { margin-bottom: 1rem; }
+
+    .btn {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--dark); }
+
+    .hero {
+      text-align: center;
+      padding: 4rem 1rem;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .hero h1 { font-size: 2.25rem; margin-bottom: 0.75rem; }
+    .hero p { color: var(--gray); max-width: 600px; margin: 0 auto 1.5rem; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    .feature-card {
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 1rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .card .price { color: var(--primary); font-weight: 700; }
+    .card .expiry { color: var(--gray); font-size: 0.85rem; }
+    .card .status-badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      margin-top: 0.5rem;
+    }
+    .status-hot { background: #FFEBEE; color: var(--danger); }
+    .status-ok { background: #E8F5E9; color: var(--secondary); }
+
+    .cart-summary {
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group { margin-bottom: 1rem; }
+    label { display: block; margin-bottom: 0.3rem; font-weight: 500; }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal {
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 8px;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    footer {
+      background: var(--dark);
+      color: #ccc;
+      padding: 2rem 1rem;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      .header-inner, nav ul { flex-direction: column; align-items: stretch; gap: 0.75rem; }
+    }
+
+    /* Скрытие/показ секций по вкладкам */
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="#" class="logo" onclick="showPage('home')">FoodRescue</a>
+      <nav>
+        <ul>
+          <li><a href="#" onclick="showPage('home')">Главная</a></li>
+          <li><a href="#" onclick="showPage('admin')">Админка заведения</a></li>
+          <li><a href="#" onclick="showPage('catalog')">Каталог</a></li>
+          <li><a href="#" onclick="showPage('checkout')">Оформление заказа</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Главная -->
+    <section id="home" class="page-section active">
+      <div class="hero">
+        <h1>Спасайте еду — экономьте деньги</h1>
+        <p>FoodRescue соединяет малый бизнес в сфере питания и покупателей: продавайте скоропортящиеся товары со скидкой до истечения срока годности и минимизируйте потери.</p>
+        <a href="#" onclick="showPage('admin')" class="btn btn-primary">Войти в админку</a>
+        <a href="#" onclick="showPage('catalog')" class="btn btn-secondary">Смотреть товары</a>
+      </div>
+
+      <section>
+        <h2>Как это работает</h2>
+        <div class="features-grid">
+          <div class="feature-card">
+            <h3>1. Бизнес добавляет товар</h3>
+            <p>Укажите название, цену, скидку и срок годности — карточка сразу появится в каталоге.</p>
+          </div>
+          <div class="feature-card">
+            <h3>2. Клиент находит выгодное предложение</h3>
+            <p>Фильтруйте по сроку, цене и категории — выбирайте «горячие» товары со скидкой до 70%.</p>
+          </div>
+          <div class="feature-card">
+            <h3>3. Быстрая покупка и самовывоз</h3>
+            <p>Оформите заказ онлайн и заберите в удобное время — без лишних трат на доставку.</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Админка -->
+    <section id="admin" class="page-section">
+      <div class="hero">
+        <h1>Панель заведения</h1>
+        <p>Добавляйте товары со скидкой, управляйте остатками и следите за сроками годности.</p>
+      </div>
+
+      <section>
+        <h2>Добавить товар</h2>
+        <form id="addItemForm" class="form-group">
+          <div class="form-group">
+            <label>Название товара</label>
+            <input type="text" id="itemName" required placeholder="Например: Пирожок с капустой" />
+          </div>
+          <div class="form-group">
+            <label>Цена (обычная), ₽</label>
+            <input type="number" id="itemPrice" required />
+          </div>
+          <div class="form-group">
+            <label>Скидка, %</label>
+            <input type="number" id="itemDiscount" min="1" max="99" required />
+          </div>
+          <div class="form-group">
+            <label>Срок годности (часы)</label>
+            <input type="number" id="itemExpiryHours" required />
+          </div>
+          <div class="form-group">
+            <label>Количество, шт.</label>
+            <input type="number" id="itemQty" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Добавить товар</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Текущие товары</h2>
+        <div class="grid" id="adminItemsGrid"></div>
+      </section>
+    </section>
+
+    <!-- Каталог -->
+    <section id="catalog" class="page-section">
+      <section>
+        <h2>Товары со скидкой — успей купить!</h2>
+        <div class="form-group">
+          <label>Фильтр по сроку годности</label>
+          <select id="expiryFilter">
+            <option value="all">Все товары</option>
+            <option value="6">До 6 часов</option>
+            <option value="24">До 24 часов</option>
+            <option value="48">До 48 часов</option>
+          </select>
+        </div>
+        <div class="grid" id="itemsGrid"></div>
+      </section>
+    </section>
+
+    <!-- Оформление заказа -->
+    <section id="checkout" class="page-section">
+      <section>
+        <h2>Оформление заказа</h2>
+        <div class="cart-summary">
+          <h3>Ваша корзина</h3>
+          <div id="cartItems"></div>
+          <hr style="margin: 1rem 0; border: 0; border-top: 1px solid var(--border);"/>
+          <div style="display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 600;">
+            <span>Итого:</span>
+            <span id="cartTotal">0 ₽</span>
+          </div>
+        </div>
+
+        <h3>Данные для самовывоза</h3>
+        <form id="checkoutForm" class="form-group">
+          <div class="form-group">
+            <label>Ваше имя</label>
+            <input type="text" required placeholder="Иван Иванов" />
+          </div>
+          <div class="form-group">
+            <label>Телефон</label>
+            <input type="tel" required placeholder="+7 (999) 000-00-00" />
+          </div>
+          <div class="form-group">
+            <label>Комментарий к заказу (опционально)</label>
+            <textarea rows="3" placeholder="Например: Подойду через 15 минут"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Оформить заказ</button>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal">
+      <h3>Заказ оформлен!</h3>
+      <p>Спасибо за покупку. Мы свяжемся с вами для подтверждения.</p>
+      <button class="btn btn-secondary" onclick="document.getElementById('orderModal').style.display='none'">Закрыть</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>FoodRescue — сервис для малого бизнеса: минимизируем потери, спасаем еду.</p>
+    <p>&copy; 2026 FoodRescue. Все права защищены.</p>
+  </footer>
+
+  <script>
+    // Хранилище товаров
+    let items = JSON.parse(localStorage.getItem('foodRescueItems')) || [
+      {
+        id: 1,
+        name: 'Сэндвич с курицей',
+        price: 350,
+        discount: 50,
+        salePrice: 175,
+        expiryMs: Date.now() + 3 * 60 * 60 * 1000,
+        qty: 5,
+        status: 'hot'
+      },
+      {
+        id: 2,
+        name: 'Салат Цезарь',
+        price: 420,
+        discount: 40,
+        salePrice: 252,
+        expiryMs: Date.now() + 12 * 60 * 60 * 1000,
+        qty: 3,
+        status: 'ok'
+      },
+      {
+        id: 3,
+        name: 'Пирожок с капустой',
+        price: 120,
+        discount: 60,
+        salePrice: 48,
+        expiryMs: Date.now() + 5 * 60 * 60 * 1000,
+        qty: 10,
+        status: 'hot'
+      },
+      {
+        id: 4,
+        name: 'Булочка с корицей',
+        price: 90,
+        discount: 30,
+        salePrice: 63,
+        expiryMs: Date.now() + 24 * 60 * 60 * 1000,
+        qty: 8,
+        status: 'ok'
+      }
+    ];
+
+    // Корзина
+    let cart = JSON.parse(localStorage.getItem('foodRescueCart')) || [];
+
+    function saveData() {
+      localStorage.setItem('foodRescueItems', JSON.stringify(items));
+      localStorage.setItem('foodRescueCart', JSON.stringify(cart));
+    }
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      if (pageId === 'catalog') renderItems();
+      if (pageId === 'admin') renderItems(null, true);
+      if (pageId === 'checkout') renderCart();
+    }
+
+    function renderItems(filterHours = null, isAdmin = false) {
+      const grid = document.getElementById('itemsGrid');
+      const adminGrid = document.getElementById('adminItemsGrid');
+      if (!grid && !adminGrid) return;
+
+      items.sort((a, b) => a.expiryMs - b.expiryMs);
+
+      const renderTo = isAdmin ? adminGrid : grid;
+      renderTo.innerHTML = '';
+
+      items.forEach(item => {
+        const timeLeftMs = item.expiryMs - Date.now();
+        if (timeLeftMs < 0) return;
+
+        const timeLeftHours = Math.max(0, Math.
+        ceil(timeLeftMs / (1000 * 60 * 60)));
+        if (filterHours && timeLeftHours > filterHours) return;
+
+        const isHot = timeLeftHours <= 6;
+
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        if (isAdmin) {
+          card.innerHTML = `
+            <h3>${item.name}</h3>
+            <div class="price">${item.salePrice.toFixed(2)} ₽ <small>(было ${item.price} ₽, скидка ${item.discount}%)</small></div>
+            <div class="expiry">Осталось: ${timeLeftHours} ч.</div>
+            <div class="status-badge ${isHot ? 'status-hot' : 'status-ok'}">
+              ${isHot ? 'ГОРЯЧЕЕ ПРЕДЛОЖЕНИЕ' : 'Есть время'}
+            </div>
+            <div style="margin-top:1rem; display:flex; gap:0.5rem;">
+              <button class="btn btn-outline" onclick="removeItem(${item.id})">Удалить</button>
+              <button class="btn btn-outline" onclick="decreaseQty(${item.id})">−</button>
+              <span style="padding:0.5rem">${item.qty} шт.</span>
+              <button class="btn btn-outline" onclick="increaseQty(${item.id})">+</button>
+            </div>
+          `;
+        } else {
+          card.innerHTML = `
+            <h3>${item.name}</h3>
+            <div class="price">${item.salePrice.toFixed(2)} ₽ <small>(было ${item.price} ₽, скидка ${item.discount}%)</small></div>
+            <div class="expiry">Осталось: ${timeLeftHours} ч.</div>
+            <div class="status-badge ${isHot ? 'status-hot' : 'status-ok'}">
+              ${isHot ? 'ГОРЯЧЕЕ ПРЕДЛОЖЕНИЕ' : 'Есть время'}
+            </div>
+            <button class="btn btn-secondary" style="margin-top:0.5rem; width:100%" onclick="addToCart(${item.id})">В корзину</button>
+          `;
+        }
+        renderTo.appendChild(card);
+      });
+    }
+
+    function addToCart(id) {
+      cart.push(id);
+      saveData();
+      alert('Товар добавлен в корзину!');
+    }
+
+    function removeItem(id) {
+      items = items.filter(item => item.id !== id);
+      saveData();
+      renderItems(null, true);
+    }
+
+    function decreaseQty(id) {
+      const item = items.find(i => i.id === id);
+      if (item && item.qty > 1) {
+        item.qty--;
+        saveData();
+        renderItems(null, true);
+      }
+    }
+
+    function increaseQty(id) {
+      const item = items.find(i => i.id === id);
+      if (item) {
+        item.qty++;
+        saveData();
+        renderItems(null, true);
+      }
+    }
+
+    // Обработка формы добавления товара
+    const addForm = document.getElementById('addItemForm');
+    if (addForm) {
+      addForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('itemName').value;
+        const price = parseFloat(document.getElementById('itemPrice').value);
+        const discount = parseInt(document.getElementById('itemDiscount').value, 10);
+        const expiryHours = parseInt(document.getElementById('itemExpiryHours').value, 10);
+        const qty = parseInt(document.getElementById('itemQty').value, 10);
+
+        const salePrice = price * (1 - discount / 100);
+        const expiryMs = Date.now() + expiryHours * 60 * 60 * 1000;
+
+        items.push({
+          id: Date.now(),
+          name,
+          price,
+          discount,
+          salePrice,
+          expiryMs,
+          qty,
+          status: 'hot'
+        });
+
+        saveData();
+        renderItems(null, true);
+        addForm.reset();
+        alert('Товар добавлен!');
+      });
+    }
+
+    // Обработка фильтра
+    const filter = document.getElementById('expiryFilter');
+    if (filter) {
+      filter.addEventListener('change', (e) => {
+        const value = e.target.value;
+        let hours = null;
+        if (value === '6') hours = 6;
+        else if (value === '24') hours = 24;
+        else if (value === '48') hours = 48;
+        renderItems(hours);
+      });
+    }
+
+    // Рендер корзины
+    const cartItemsEl = document.getElementById('cartItems');
+    const cartTotalEl = document.getElementById('cartTotal');
+    if (cartItemsEl && cartTotalEl) {
+      function renderCart() {
+        cartItemsEl.
+        innerHTML = '';
+        let total = 0;
+
+        cart.forEach(id => {
+          const item = items.find(i => i.id === id);
+          if (item) {
+            total += item.salePrice;
+            const div = document.createElement('div');
+            div.style.display = 'flex';
+            div.style.justifyContent = 'space-between';
+            div.style.marginBottom = '0.5rem';
+            div.innerHTML = `
+              <span>${item.name} (${item.salePrice.toFixed(2)} ₽)</span>
+              <button class="btn btn-danger" style="padding:0.2rem 0.5rem; font-size:0.8rem;" onclick="removeFromCart(${id})">×</button>
+            `;
+            cartItemsEl.appendChild(div);
+          }
+        });
+
+        cartTotalEl.textContent = total.toFixed(2) + ' ₽';
+      }
+
+      function removeFromCart(id) {
+        cart = cart.filter(i => i !== id);
+        saveData();
+        renderCart();
+      }
+
+      renderCart();
+
+      const checkoutForm = document.getElementById('checkoutForm');
+      if (checkoutForm) {
+        checkoutForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (cart.length === 0) {
+            alert('Корзина пуста!');
+            return;
+          }
+          document.getElementById('orderModal').style.display = 'flex';
+          cart = [];
+          saveData();
+          renderCart();
+        });
+      }
+    }
+
+    // Инициализация
+    window.addEventListener('DOMContentLoaded', () => {
+      renderItems();
+    });
+  </script>
+</body>
+</html>
